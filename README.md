@@ -1,28 +1,45 @@
-# CurrencyRates
-Short description and motivation.
+# Currency Rates
 
-## Usage
-How to use my plugin.
+Reference exchange rates for display and estimates, not for real-money transactions.
 
-## Installation
-Add this line to your application's Gemfile:
+> **Status: requirements only.** This repository has no working features yet. The Ruby code is an empty Rails plugin skeleton from 2017: it does not fetch, store or convert rates.
 
-```ruby
-gem 'currency_rates'
-```
+## What it is for
 
-And then execute:
-```bash
-$ bundle
-```
+The project defines how to show exchange rates that people can trust:
 
-Or install it yourself as:
-```bash
-$ gem install currency_rates
-```
+- **Traceable:** every rate shows its source and the time it applies to.
+- **Honest about gaps:** missing or outdated rates are marked, never replaced with made-up numbers.
+- **Clearly indicative:** rates are mid-market references, not quotes or offers to exchange money.
 
-## Contributing
-Contribution directions go here.
+Currency exchange, money transfers, real-time trading rates and a public rates API are out of scope.
+
+## Requirements
+
+The current draft is in [docs/requirements.md](docs/requirements.md) (in Thai). It covers scope, data sources, open decisions and acceptance criteria. It is awaiting approval, and development has not started.
+
+## Repository contents
+
+| Path | Contents |
+|---|---|
+| `docs/requirements.md` | Draft requirements |
+| `lib/` | Empty `CurrencyRates` module and version number |
+| `currency_rates.gemspec` | Gem definition, pinned to Rails 5.1 |
+
+## Using the code
+
+There is nothing to install yet.
+
+**Do not run `gem install currency_rates`.** The gem with that name on RubyGems is an unrelated project by another author.
+
+Known limits of the skeleton, checked with Ruby 4.0.9:
+
+- It does not load alongside Rails 5.1, the version it is pinned to.
+- `gem build` and `rake` fail.
+- There are no tests.
+
+Whether to update this skeleton or start fresh will be decided after the requirements are approved.
 
 ## License
-The gem is available as open source under the terms of the [MIT License](http://opensource.org/licenses/MIT).
+
+Released under the [MIT License](MIT-LICENSE).

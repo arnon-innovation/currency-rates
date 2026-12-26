@@ -10,8 +10,8 @@ Gem::Specification.new do |s|
   s.authors     = ["Arnon Hongklay"]
   s.email       = ["arnon@hongklay.com"]
   s.homepage    = "TODO"
-  s.summary     = "TODO: Summary of CurrencyRates."
-  s.description = "TODO: Description of CurrencyRates."
+  s.summary     = "Reference exchange rates for display and estimates."
+  s.description = "Reference exchange rates for display and estimates, not for real-money transactions. Early stage: no working features yet."
   s.license     = "MIT"
 
   s.files = Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
