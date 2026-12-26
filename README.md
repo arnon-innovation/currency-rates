@@ -16,7 +16,7 @@ Currency exchange, money transfers, real-time trading rates and a public rates A
 
 ## Requirements
 
-The current draft is in [docs/requirements.md](docs/requirements.md) (in Thai). It covers scope, data sources, open decisions and acceptance criteria. It is awaiting approval, and development has not started.
+The current draft is in [docs/requirements.md](docs/requirements.md) (in Thai). It covers scope, data sources, decisions and acceptance criteria. The main decisions are made, but the document as a whole is awaiting approval and development has not started.
 
 ## Repository contents
 
