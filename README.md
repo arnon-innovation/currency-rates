@@ -2,7 +2,7 @@
 
 Reference exchange rates for display and estimates, not for real-money transactions.
 
-> **Status: requirements only.** This repository has no working features yet. The Ruby code is an empty Rails plugin skeleton from 2017: it does not fetch, store or convert rates.
+> **Status: requirements approved, development not started.** This repository has no working features yet. The Ruby code is an empty Rails plugin skeleton from 2017: it does not fetch, store or convert rates.
 
 ## What it is for
 
@@ -16,7 +16,7 @@ Currency exchange, money transfers, real-time trading rates and a public rates A
 
 ## Requirements
 
-The current draft is in [docs/requirements.md](docs/requirements.md) (in Thai). It covers scope, data sources, decisions and acceptance criteria.
+The approved requirements (v1.0) are in [docs/requirements.md](docs/requirements.md) (in Thai). They cover scope, data sources, decisions and acceptance criteria.
 
 ## Progress
 
@@ -24,8 +24,10 @@ As of 27 December 2026:
 
 | Part | Status |
 |---|---|
-| Decisions D1–D7 | Made |
-| Requirements as a whole | Draft v0.3, awaiting approval |
+| Requirements v1.0, with decisions D1–D7 | Approved |
+| Check of the effect on the rest of Rachan | Done |
+| Confirmation that the data use fits the provider's terms (FR-6) | Open |
+| New design of the page | Open |
 | Link to the source of the rates (part of FR-3) | Added to Rachan's code, not released yet |
 | Other changes to the page in the requirements | Not started |
 | Ruby library in this repository | Empty, no features |
@@ -36,7 +38,7 @@ The first version changes the existing `/fx` page of Rachan, whose code is in a 
 
 | Path | Contents |
 |---|---|
-| `docs/requirements.md` | Draft requirements |
+| `docs/requirements.md` | Approved requirements |
 | `lib/` | Empty `CurrencyRates` module and version number |
 | `currency_rates.gemspec` | Gem definition, pinned to Rails 5.1 |
 
