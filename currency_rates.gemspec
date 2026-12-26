@@ -1,22 +1,20 @@
-$:.push File.expand_path("../lib", __FILE__)
+require_relative "lib/currency_rates/version"
 
-# Maintain your gem's version:
-require "currency_rates/version"
-
-# Describe your gem and declare its dependencies:
 Gem::Specification.new do |s|
   s.name        = "currency_rates"
   s.version     = CurrencyRates::VERSION
   s.authors     = ["Arnon Hongklay"]
   s.email       = ["arnon@hongklay.com"]
-  s.homepage    = "TODO"
+  s.homepage    = "https://github.com/arnon-innovation/currency-rates"
   s.summary     = "Reference exchange rates for display and estimates."
-  s.description = "Reference exchange rates for display and estimates, not for real-money transactions. Early stage: no working features yet."
+  s.description = "Fetches, checks, stores and converts daily mid-market reference rates. For display and estimates, not for real-money transactions."
   s.license     = "MIT"
 
-  s.files = Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
+  # The name belongs to another author's gem on RubyGems, so this one must not be pushed there.
+  s.metadata["allowed_push_host"] = "https://gems.invalid"
 
-  s.add_dependency "rails", "~> 5.1.1"
+  s.required_ruby_version = ">= 3.3"
+  s.files = Dir["lib/**/*.rb", "MIT-LICENSE", "README.md"]
 
-  s.add_development_dependency "pg"
+  s.add_dependency "bigdecimal", ">= 3.1"
 end
