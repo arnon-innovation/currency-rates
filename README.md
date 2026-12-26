@@ -16,7 +16,21 @@ Currency exchange, money transfers, real-time trading rates and a public rates A
 
 ## Requirements
 
-The current draft is in [docs/requirements.md](docs/requirements.md) (in Thai). It covers scope, data sources, decisions and acceptance criteria. The main decisions are made, but the document as a whole is awaiting approval and development has not started.
+The current draft is in [docs/requirements.md](docs/requirements.md) (in Thai). It covers scope, data sources, decisions and acceptance criteria.
+
+## Progress
+
+As of 27 December 2026:
+
+| Part | Status |
+|---|---|
+| Decisions D1–D7 | Made |
+| Requirements as a whole | Draft v0.3, awaiting approval |
+| Link to the source of the rates (part of FR-3) | Added to Rachan's code, not released yet |
+| Other changes to the page in the requirements | Not started |
+| Ruby library in this repository | Empty, no features |
+
+The first version changes the existing `/fx` page of Rachan, whose code is in a separate repository. A shared service or library will be considered only when a second system needs one (decision D7).
 
 ## Repository contents
 
@@ -38,7 +52,7 @@ Known limits of the skeleton, checked with Ruby 4.0.9:
 - `gem build` and `rake` fail.
 - There are no tests.
 
-Whether to update this skeleton or start fresh will be decided after the requirements are approved.
+If a shared library is needed later, whether to update this skeleton or start fresh will be decided then.
 
 ## License
 
