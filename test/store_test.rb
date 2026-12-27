@@ -7,11 +7,11 @@ class StoreTest < Minitest::Test
 
   def test_rates_survive_in_the_file
     in_folder do |path|
-      client = build_client(store: CurrencyRates::FileStore.new(path))
+      client = build_client(store: Moolkha::FileStore.new(path))
       refresh_with(client, feed({ "THB" => "30" }))
       refresh_with(client, feed({ "THB" => "36" }))
 
-      again = CurrencyRates::Client.new(store: CurrencyRates::FileStore.new(path), source: @source, clock: -> { @now })
+      again = Moolkha::Client.new(store: Moolkha::FileStore.new(path), source: @source, clock: -> { @now })
       assert_equal client.rate("EUR", "VND"), again.rate("EUR", "VND")
       assert_equal client.held, again.held
       again.approve("THB", units_per_usd: "36")
@@ -24,14 +24,14 @@ class StoreTest < Minitest::Test
     in_folder do |path|
       ["{", "", "[]"].each do |content|
         File.write(path, content)
-        assert_raises(CurrencyRates::StoreError, content.inspect) { CurrencyRates::FileStore.new(path).read }
+        assert_raises(Moolkha::StoreError, content.inspect) { Moolkha::FileStore.new(path).read }
       end
     end
   end
 
   def test_a_failing_update_changes_nothing
     in_folder do |path|
-      [CurrencyRates::MemoryStore.new, CurrencyRates::FileStore.new(path)].each do |store|
+      [Moolkha::MemoryStore.new, Moolkha::FileStore.new(path)].each do |store|
         assert_nil store.read
         store.update { { "n" => 1 } }
         assert_raises(RuntimeError) { store.update { raise "no" } }
@@ -45,13 +45,13 @@ class StoreTest < Minitest::Test
     in_folder do |path|
       pids = Array.new(4) do
         fork do
-          store = CurrencyRates::FileStore.new(path)
+          store = Moolkha::FileStore.new(path)
           25.times { store.update { |s| { "n" => (s ? s["n"] : 0) + 1 } } }
           exit!(0)
         end
       end
       pids.each { |pid| assert Process.wait2(pid).last.success? }
-      assert_equal 100, CurrencyRates::FileStore.new(path).read["n"]
+      assert_equal 100, Moolkha::FileStore.new(path).read["n"]
     end
   end
 end

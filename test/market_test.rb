@@ -6,7 +6,7 @@ class MarketTest < Minitest::Test
   def setup
     @currencies = build_client
     @crypto = build_crypto
-    @market = CurrencyRates::Market.new(currencies: @currencies, crypto: @crypto)
+    @market = Moolkha::Market.new(currencies: @currencies, crypto: @crypto)
   end
 
   def fetch_both
@@ -35,7 +35,7 @@ class MarketTest < Minitest::Test
     fetch_both
     usd = RATES.transform_values { |v| 1 / Rational(v) }.merge(COINS.transform_values { |v| Rational(v[2]) })
     usd.keys.permutation(2) do |from, to|
-      places = CurrencyRates::CURRENCIES.fetch(to, 8)
+      places = Moolkha::CURRENCIES.fetch(to, 8)
       exact = Rational("1234.56") * usd[from] / usd[to]
       got = @market.convert("1234.56", from: from, to: to)
       assert_operator (got.result.to_r - exact).abs, :<=, Rational(1, 2 * 10**places), "#{from}->#{to}"
@@ -115,16 +115,16 @@ class MarketTest < Minitest::Test
     refresh_with(@currencies, feed)
     refresh_crypto(@crypto, [coin("mantle"), coin("bitcoin")])
     assert_equal "MNT", @market.coins("USD").find { |coin| coin.id == "mantle" }.symbol
-    assert_raises(CurrencyRates::UnsupportedAsset) { @market.rate("MNT", "THB") }
+    assert_raises(Moolkha::UnsupportedAsset) { @market.rate("MNT", "THB") }
     assert_equal BigDecimal("0.61"), @market.rate("mantle", "USD").value
   end
 
   def test_wrong_input
     fetch_both
-    assert_raises(CurrencyRates::SameCurrency) { result("1", "bitcoin", "bitcoin") }
-    assert_raises(CurrencyRates::SameCurrency) { result("1", "THB", "THB") }
-    ["BTC", "btc", "KRW", "", nil].each { |asset| assert_raises(CurrencyRates::UnsupportedAsset) { result("1", asset, "THB") } }
-    ["bitcoin", "KRW", nil].each { |currency| assert_raises(CurrencyRates::UnsupportedAsset) { @market.coins(currency) } }
-    ["", "0", "-1", "abc", 1.5, nil].each { |amount| assert_raises(CurrencyRates::InvalidAmount) { result(amount, "bitcoin", "THB") } }
+    assert_raises(Moolkha::SameCurrency) { result("1", "bitcoin", "bitcoin") }
+    assert_raises(Moolkha::SameCurrency) { result("1", "THB", "THB") }
+    ["BTC", "btc", "KRW", "", nil].each { |asset| assert_raises(Moolkha::UnsupportedAsset) { result("1", asset, "THB") } }
+    ["bitcoin", "KRW", nil].each { |currency| assert_raises(Moolkha::UnsupportedAsset) { @market.coins(currency) } }
+    ["", "0", "-1", "abc", 1.5, nil].each { |amount| assert_raises(Moolkha::InvalidAmount) { result(amount, "bitcoin", "THB") } }
   end
 end

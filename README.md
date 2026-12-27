@@ -1,6 +1,6 @@
-# Currency Rates
+# Moolkha
 
-A Ruby library for daily reference exchange rates and, if you want them, crypto prices. It is for display and estimates, not for real-money transactions.
+Moolkha (มูลค่า, Thai for "value") is a Ruby library for daily reference exchange rates and, if you want them, crypto prices. It is for display and estimates, not for real-money transactions.
 
 - **Traceable:** every rate and price carries the time the provider gave for it.
 - **Honest about gaps:** a missing, outdated or suspicious figure is reported as unavailable, never replaced with a made-up number.
@@ -13,18 +13,20 @@ It covers 11 currencies by default: THB, USD, EUR, GBP, SGD, MYR, IDR, VND, CNY,
 Needs Ruby 3.3 or newer. Add it to your `Gemfile` from this repository:
 
 ```ruby
-gem "currency_rates", git: "https://github.com/arnon-innovation/currency-rates"
+gem "moolkha", git: "https://github.com/arnon-innovation/moolkha"
 ```
 
-**Do not run `gem install currency_rates`.** The gem with that name on RubyGems is an unrelated project by another author.
+It is not published on RubyGems.
+
+Up to version 0.3 this library was called `currency_rates`. `require "currency_rates"` and `CurrencyRates` still work; only the line in the `Gemfile` has to change. The gem called `currency_rates` on RubyGems is an unrelated project by another author.
 
 ## Use
 
 ```ruby
-require "currency_rates"
+require "moolkha"
 
-rates = CurrencyRates::Client.new(
-  store: CurrencyRates::FileStore.new("rates.json"),
+rates = Moolkha::Client.new(
+  store: Moolkha::FileStore.new("rates.json"),
   on_alert: ->(event, details) { warn "#{event}: #{details}" } # send this to a person
 )
 
@@ -47,7 +49,7 @@ Pass amounts as a String, an Integer or a BigDecimal. A Float is refused because
 
 ### Show the source
 
-The provider requires a link on every page that shows its rates. The text and address are in `CurrencyRates::ATTRIBUTION`. Its [terms](https://www.exchangerate-api.com/terms) do not allow the data to be passed on, so do not build a rates API for others with this library.
+The provider requires a link on every page that shows its rates. The text and address are in `Moolkha::ATTRIBUTION`. Its [terms](https://www.exchangerate-api.com/terms) do not allow the data to be passed on, so do not build a rates API for others with this library.
 
 ### When there is no figure to show
 
@@ -59,7 +61,7 @@ The provider requires a link on every page that shows its rates. The text and ad
 | `UnsupportedAsset` | With crypto: neither a currency code nor the id of a listed coin |
 | `RateUnavailable` | There is no rate that may be shown; see `reason` |
 
-All of them are kinds of `CurrencyRates::Error`. The reasons are:
+All of them are kinds of `Moolkha::Error`. The reasons are:
 
 | `reason` | Currencies | Crypto |
 |---|---|---|
@@ -86,9 +88,9 @@ Pass the value that was checked. If a newer one has arrived since, `approve` rai
 ### All 153 currencies
 
 ```ruby
-rates = CurrencyRates::Client.new(
-  store: CurrencyRates::FileStore.new("rates.json"),
-  currencies: CurrencyRates::ISO_CURRENCIES
+rates = Moolkha::Client.new(
+  store: Moolkha::FileStore.new("rates.json"),
+  currencies: Moolkha::ISO_CURRENCIES
 )
 ```
 
@@ -99,9 +101,9 @@ These are the currencies that the provider has and ISO 4217 lists. Amounts are r
 Crypto is optional and needs an API key from [CoinGecko](https://www.coingecko.com/en/api/pricing). Without it, nothing here changes for the currencies.
 
 ```ruby
-crypto = CurrencyRates::CryptoClient.new(
-  store: CurrencyRates::FileStore.new("crypto.json"), # not the file of the currency rates
-  source: CurrencyRates::CoinGecko.new(api_key: ENV.fetch("COINGECKO_API_KEY"), plan: :demo), # or :paid
+crypto = Moolkha::CryptoClient.new(
+  store: Moolkha::FileStore.new("crypto.json"), # not the file of the currency rates
+  source: Moolkha::CoinGecko.new(api_key: ENV.fetch("COINGECKO_API_KEY"), plan: :demo), # or :paid
   on_alert: ->(event, details) { warn "#{event}: #{details}" }
 )
 
@@ -109,7 +111,7 @@ crypto = CurrencyRates::CryptoClient.new(
 crypto.refresh
 
 # In a page: currencies and crypto together.
-market = CurrencyRates::Market.new(currencies: rates, crypto: crypto).snapshot
+market = Moolkha::Market.new(currencies: rates, crypto: crypto).snapshot
 
 market.coins("THB").each do |coin| # the 1,000 largest by market cap
   puts [coin.name, coin.symbol, coin.price, coin.change_24h, coin.as_of, coin.status].join(" ")
@@ -136,7 +138,7 @@ estimate.rate.to_as_of       # the time of the bitcoin price
 | `:crypto_hidden` | More than 10% of the coins are hidden |
 | `:crypto_unsettled` | A changed price has still not settled after 60 minutes |
 
-Show `CurrencyRates::CoinGecko::ATTRIBUTION` with its link near the prices. CoinGecko's [terms](https://www.coingecko.com/en/api_terms) do not allow the data to be passed on as an API, and commercial use needs a paid plan.
+Show `Moolkha::CoinGecko::ATTRIBUTION` with its link near the prices. CoinGecko's [terms](https://www.coingecko.com/en/api_terms) do not allow the data to be passed on as an API, and commercial use needs a paid plan.
 
 Keep the key out of the repository. The library sends it in a header and never puts it in an address, a log or an error message.
 
@@ -144,7 +146,7 @@ Keep the key out of the repository. The library sends it in a header and never p
 
 - `FileStore` keeps them in one file that several processes on the same machine can share. Currencies and crypto each need a file of their own.
 - `MemoryStore` keeps them in one process, for tests.
-- For anything else, such as a database, pass an object with the same `read` and `update` methods. [memory_store.rb](lib/currency_rates/memory_store.rb) shows what they must do.
+- For anything else, such as a database, pass an object with the same `read` and `update` methods. [memory_store.rb](lib/moolkha/memory_store.rb) shows what they must do.
 
 ## Development
 
@@ -164,9 +166,10 @@ As of 27 December 2026:
 
 | Part | Status |
 |---|---|
-| Library, version 0.3.0 | Working, not used by any product yet |
+| Library, version 0.4.0 | Working, not used by any product yet |
 | [Requirements for Rachan's `/fx` page](docs/requirements.md) (in Thai) | Approved |
 | [Requirements for Moolkha prices](docs/requirements-moolkha-prices.md) (in Thai) | Approved; library part done, price page not started |
+| PromptPay QR, slip check and money received | Planned, requirements not written |
 | Crypto with a real CoinGecko key | Not tried yet |
 | Both providers' answers on using their data in Moolkha | Not asked yet |
 | Provider's answer on the public endpoint behind Rachan's `/fx` page (FR-6) | Asked, waiting |

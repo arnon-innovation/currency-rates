@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   # ExchangeRate-API, Open Access: daily rates against USD, no key.
   # Terms: https://www.exchangerate-api.com/terms
   class ExchangeRateApi

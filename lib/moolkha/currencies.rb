@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   # The currencies of version 0.2, with the decimal places a converted amount is rounded to.
   # This is the default of `Client`, so a system that already uses it sees no change.
   CURRENCIES = {

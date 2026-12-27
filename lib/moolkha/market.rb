@@ -1,6 +1,6 @@
 require "forwardable"
 
-module CurrencyRates
+module Moolkha
   # Units of `to` for 1 `from`. Each side has its own time, because currencies and crypto come from
   # different rounds. USD is the base of all prices and has no time: its side is nil.
   MarketRate = Data.define(:from, :to, :value, :from_as_of, :to_as_of, :delayed) do

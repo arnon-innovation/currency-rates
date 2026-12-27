@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   # An estimate: `result` is rounded to the decimal places of the target, and `minimum` is the
   # smallest amount those places can show.
   Conversion = Data.define(:amount, :result, :minimum, :rate) do

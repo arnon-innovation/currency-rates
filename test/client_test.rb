@@ -32,7 +32,7 @@ class ClientTest < Minitest::Test
   def test_a_failed_fetch_keeps_the_last_rates_and_their_time
     refresh_with(@client, feed)
     @now += 24 * HOUR
-    result = refresh_with(@client, CurrencyRates::SourceError.new("down"))
+    result = refresh_with(@client, Moolkha::SourceError.new("down"))
     refute result.ok?
     assert_equal "down", result.error.message
     assert_equal T0, @client.rate("USD", "THB").as_of
@@ -40,7 +40,7 @@ class ClientTest < Minitest::Test
   end
 
   def test_a_failed_first_fetch
-    refute refresh_with(@client, CurrencyRates::SourceError.new("down")).ok?
+    refute refresh_with(@client, Moolkha::SourceError.new("down")).ok?
     assert_unavailable(:no_data) { @client.rate("USD", "THB") }
   end
 
@@ -62,13 +62,13 @@ class ClientTest < Minitest::Test
   def test_stale_alert_is_sent_once_and_again_after_a_recovery
     refresh_with(@client, feed)
     @now = T0 + 49 * HOUR
-    2.times { refresh_with(@client, CurrencyRates::SourceError.new("down")) }
+    2.times { refresh_with(@client, Moolkha::SourceError.new("down")) }
     assert_equal [[:rates_stale, { as_of: T0 }]], @alerts
 
     refresh_with(@client, feed(as_of: @now))
     assert @client.rate("USD", "THB")
     @now += 49 * HOUR
-    refresh_with(@client, CurrencyRates::SourceError.new("down"))
+    refresh_with(@client, Moolkha::SourceError.new("down"))
     assert_equal 2, @alerts.size
   end
 
@@ -100,7 +100,7 @@ class ClientTest < Minitest::Test
     refresh_with(@client, feed({ "THB" => "30" }))
     result = refresh_with(@client, feed({ "THB" => "36" }))
     refresh_with(@client, feed({ "THB" => "36" }))
-    held = CurrencyRates::HeldRate.new(currency: "THB", units_per_usd: BigDecimal("36"), previous: BigDecimal("30"), as_of: T0)
+    held = Moolkha::HeldRate.new(currency: "THB", units_per_usd: BigDecimal("36"), previous: BigDecimal("30"), as_of: T0)
     assert_equal [held], result.held
     assert_equal BigDecimal("20"), held.change_percent
     assert_equal [[:rates_held, { rates: [held] }]], @alerts
@@ -121,8 +121,8 @@ class ClientTest < Minitest::Test
     refresh_with(@client, feed({ "THB" => "30" }))
     refresh_with(@client, feed({ "THB" => "36" }))
     refresh_with(@client, feed({ "THB" => "90" }))
-    assert_raises(CurrencyRates::NotHeld) { @client.approve("THB", units_per_usd: "36") }
-    assert_raises(CurrencyRates::NotHeld) { @client.approve("EUR", units_per_usd: "0.934596") }
+    assert_raises(Moolkha::NotHeld) { @client.approve("THB", units_per_usd: "36") }
+    assert_raises(Moolkha::NotHeld) { @client.approve("EUR", units_per_usd: "0.934596") }
     assert_unavailable(:held, "THB") { @client.rate("USD", "THB") }
   end
 
@@ -144,7 +144,7 @@ class ClientTest < Minitest::Test
 
   def test_an_alert_that_fails_is_sent_again_and_the_rates_are_kept
     refresh_with(@client, feed({ "THB" => "30" }))
-    failing = CurrencyRates::Client.new(store: @client.instance_variable_get(:@store), source: @source,
+    failing = Moolkha::Client.new(store: @client.instance_variable_get(:@store), source: @source,
                                         clock: -> { @now }, on_alert: ->(*) { raise "mail server down" })
     @source.push(feed({ "THB" => "36", "EUR" => "0.95" }))
     assert_raises(RuntimeError) { failing.refresh }
@@ -155,7 +155,7 @@ class ClientTest < Minitest::Test
 
   def test_without_an_alert_handler_a_warning_is_printed
     @now = T0
-    client = CurrencyRates::Client.new(store: CurrencyRates::MemoryStore.new, source: @source, clock: -> { @now })
+    client = Moolkha::Client.new(store: Moolkha::MemoryStore.new, source: @source, clock: -> { @now })
     refresh_with(client, feed({ "THB" => "30" }))
     _, err = capture_io { refresh_with(client, feed({ "THB" => "36" })) }
     assert_includes err, "rates_held"
