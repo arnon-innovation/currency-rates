@@ -1,12 +1,12 @@
 # Currency Rates
 
-A Ruby library for daily reference exchange rates. It is for display and estimates, not for real-money transactions.
+A Ruby library for daily reference exchange rates and, if you want them, crypto prices. It is for display and estimates, not for real-money transactions.
 
-- **Traceable:** every rate carries the time the provider gave for it.
-- **Honest about gaps:** a missing, outdated or suspicious rate is reported as unavailable, never replaced with a made-up number.
-- **Clearly indicative:** rates are mid-market references, not quotes or offers to exchange money.
+- **Traceable:** every rate and price carries the time the provider gave for it.
+- **Honest about gaps:** a missing, outdated or suspicious figure is reported as unavailable, never replaced with a made-up number.
+- **Clearly indicative:** figures are mid-market references, not quotes or offers to exchange money.
 
-It covers 11 currencies: THB, USD, EUR, GBP, SGD, MYR, IDR, VND, CNY, HKD and JPY.
+It covers 11 currencies by default: THB, USD, EUR, GBP, SGD, MYR, IDR, VND, CNY, HKD and JPY. You can choose [all 153](#all-153-currencies) and add [crypto](#crypto).
 
 ## Install
 
@@ -54,18 +54,21 @@ The provider requires a link on every page that shows its rates. The text and ad
 | Error | Meaning |
 |---|---|
 | `InvalidAmount` | The amount is empty, zero, negative or not a number |
-| `SameCurrency` | Both currencies are the same |
-| `UnsupportedCurrency` | The currency is not one of the 11 |
+| `SameCurrency` | Both sides are the same |
+| `UnsupportedCurrency` | The currency is not in the client's list |
+| `UnsupportedAsset` | With crypto: neither a currency code nor the id of a listed coin |
 | `RateUnavailable` | There is no rate that may be shown; see `reason` |
 
 All of them are kinds of `CurrencyRates::Error`. The reasons are:
 
-| `reason` | Meaning |
-|---|---|
-| `:no_data` | Nothing has been fetched yet |
-| `:stale` | The rates are more than 48 hours old |
-| `:missing` | The provider's last answer had no usable rate for this currency |
-| `:held` | The rate changed by more than 10% and waits for a check |
+| `reason` | Currencies | Crypto |
+|---|---|---|
+| `:no_data` | Nothing has been fetched yet | The same |
+| `:stale` | The rates are more than 48 hours old | This coin's price is more than 60 minutes old |
+| `:missing` | The provider's last answer had no usable rate for this currency | The provider has given no usable price for this coin |
+| `:held` | The rate changed by more than 10% and waits for a person | The price changed by more than 20% and has not settled |
+
+When a result rounds to 0, `estimate.below_minimum?` is true. Show "less than `estimate.minimum`" instead of 0.
 
 ### Rates that change by more than 10%
 
@@ -80,9 +83,66 @@ Pass the value that was checked. If a newer one has arrived since, `approve` rai
 
 `on_alert` also receives `:rates_stale` when the rates pass 48 hours. Each problem is reported once. The staleness check runs inside `refresh`, so the job must keep running for the alert to be sent.
 
+### All 153 currencies
+
+```ruby
+rates = CurrencyRates::Client.new(
+  store: CurrencyRates::FileStore.new("rates.json"),
+  currencies: CurrencyRates::ISO_CURRENCIES
+)
+```
+
+These are the currencies that the provider has and ISO 4217 lists. Amounts are rounded to the decimal places of ISO 4217. That changes one of the 11: IDR gets 2 places here, and 0 in the default list.
+
+### Crypto
+
+Crypto is optional and needs an API key from [CoinGecko](https://www.coingecko.com/en/api/pricing). Without it, nothing here changes for the currencies.
+
+```ruby
+crypto = CurrencyRates::CryptoClient.new(
+  store: CurrencyRates::FileStore.new("crypto.json"), # not the file of the currency rates
+  source: CurrencyRates::CoinGecko.new(api_key: ENV.fetch("COINGECKO_API_KEY"), plan: :demo), # or :paid
+  on_alert: ->(event, details) { warn "#{event}: #{details}" }
+)
+
+# In a scheduled job, every 5 minutes. One round is 4 requests.
+crypto.refresh
+
+# In a page: currencies and crypto together.
+market = CurrencyRates::Market.new(currencies: rates, crypto: crypto).snapshot
+
+market.coins("THB").each do |coin| # the 1,000 largest by market cap
+  puts [coin.name, coin.symbol, coin.price, coin.change_24h, coin.as_of, coin.status].join(" ")
+end
+
+estimate = market.convert("1000", from: "THB", to: "bitcoin")
+estimate.result              # BigDecimal, 8 places for a coin
+estimate.rate.from_as_of     # the time of the baht rate
+estimate.rate.to_as_of       # the time of the bitcoin price
+```
+
+- **Name a coin by its id**, such as `"bitcoin"`. Symbols are refused, because several coins share one, and some are also currency codes.
+- **Prices in baht** are the coin's USD price times our own USD/THB rate, so that the table and the calculator agree. If that rate cannot be used, `price` is nil and `status` is `:no_currency_rate`. Prices in USD keep working.
+- **`status`** is `:ok`, `:delayed` when the price is over 15 minutes old, or the reason why `price` is nil.
+- **A nil** `market_cap` or `change_24h` means the provider gave none. `change_24h` is the change of the USD price in percent.
+- **A price that changes by more than 20%** is hidden. It is accepted when three new prices in a row are within 5% of each other, or when it comes back within 20%. Nobody has to release it.
+- **A coin that leaves the list** stays until its last price is 60 minutes old.
+
+`on_alert` of the crypto client receives each problem once:
+
+| Event | Meaning |
+|---|---|
+| `:crypto_stale` | No round has succeeded for more than 60 minutes |
+| `:crypto_hidden` | More than 10% of the coins are hidden |
+| `:crypto_unsettled` | A changed price has still not settled after 60 minutes |
+
+Show `CurrencyRates::CoinGecko::ATTRIBUTION` with its link near the prices. CoinGecko's [terms](https://www.coingecko.com/en/api_terms) do not allow the data to be passed on as an API, and commercial use needs a paid plan.
+
+Keep the key out of the repository. The library sends it in a header and never puts it in an address, a log or an error message.
+
 ### Where the rates are kept
 
-- `FileStore` keeps them in one file that several processes on the same machine can share.
+- `FileStore` keeps them in one file that several processes on the same machine can share. Currencies and crypto each need a file of their own.
 - `MemoryStore` keeps them in one process, for tests.
 - For anything else, such as a database, pass an object with the same `read` and `update` methods. [memory_store.rb](lib/currency_rates/memory_store.rb) shows what they must do.
 
@@ -96,7 +156,7 @@ bundle install
 bundle exec rake
 ```
 
-The tests do not contact the provider. They pass on Ruby 3.3, 3.4 and 4.0.
+The tests do not contact the providers. They pass on Ruby 3.3, 3.4 and 4.0.
 
 ## Status
 
@@ -104,12 +164,15 @@ As of 27 December 2026:
 
 | Part | Status |
 |---|---|
-| Library, version 0.2.0 | Working, not used by any product yet |
-| [Requirements](docs/requirements.md) (in Thai) | Approved |
+| Library, version 0.3.0 | Working, not used by any product yet |
+| [Requirements for Rachan's `/fx` page](docs/requirements.md) (in Thai) | Approved |
+| [Requirements for Moolkha prices](docs/requirements-moolkha-prices.md) (in Thai) | Approved; library part done, price page not started |
+| Crypto with a real CoinGecko key | Not tried yet |
+| Both providers' answers on using their data in Moolkha | Not asked yet |
 | Provider's answer on the public endpoint behind Rachan's `/fx` page (FR-6) | Asked, waiting |
 | Rachan's `/fx` page | Separate work in Rachan's own repository |
 
-The library covers the rules about data and calculation in the requirements (FR-2, FR-4, FR-5 and the first point of FR-6). Page texts, layout and languages belong to the page.
+The library covers the rules about data and calculation: FR-2, FR-4, FR-5 and the first point of FR-6 for `/fx`, and PR-1 to PR-8 for Moolkha. Page texts, layout and languages belong to the page.
 
 ## License
 
