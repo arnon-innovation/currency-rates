@@ -6,11 +6,15 @@ module CurrencyRates
   class UnsupportedCurrency < Error; end
   class SameCurrency < Error; end
 
+  # Neither a supported currency nor a coin the provider listed.
+  class UnsupportedAsset < Error; end
+
   # There is no rate that may be shown. `reason` is one of:
   #   :no_data - nothing has been fetched yet
   #   :stale   - the rates are older than the limit
   #   :missing - the provider's last answer had no usable rate for the currency
-  #   :held    - the rate changed too much and waits for a person to check it
+  #   :held    - the rate changed too much and waits for a check
+  # `currency` is the currency code or coin id it concerns, or nil when it concerns all currencies.
   class RateUnavailable < Error
     attr_reader :reason, :currency
 

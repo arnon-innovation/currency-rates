@@ -29,14 +29,17 @@ module CurrencyRates
 
     def_delegators :snapshot, :rate, :convert, :as_of, :stale?
 
-    def initialize(store:, source: ExchangeRateApi.new, on_alert: WARN, clock: -> { Time.now })
+    # Pass `currencies: ISO_CURRENCIES` for all 153 currencies instead of the 11 of version 0.2.
+    def initialize(store:, currencies: CURRENCIES, source: ExchangeRateApi.new(currencies: currencies),
+                   on_alert: WARN, clock: -> { Time.now })
       @store = store
+      @currencies = currencies
       @source = source
       @on_alert = on_alert
       @clock = clock
     end
 
-    def snapshot = Snapshot.new(@store.read, max_age: MAX_AGE, clock: @clock)
+    def snapshot = Snapshot.new(@store.read, max_age: MAX_AGE, clock: @clock, currencies: @currencies)
 
     # Fetches one round. When that fails, the last real rates stay as they are.
     def refresh
@@ -51,7 +54,7 @@ module CurrencyRates
       end
 
       send_alerts
-      Refresh.new(as_of: as_of, missing: error ? [] : CURRENCIES.keys - feed.rates.keys, held: held, error: error)
+      Refresh.new(as_of: as_of, missing: error ? [] : @currencies.keys - feed.rates.keys, held: held, error: error)
     end
 
     # The rates waiting for a person to check them.

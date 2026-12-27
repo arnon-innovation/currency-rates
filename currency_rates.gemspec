@@ -6,8 +6,8 @@ Gem::Specification.new do |s|
   s.authors     = ["Arnon Hongklay"]
   s.email       = ["arnon@hongklay.com"]
   s.homepage    = "https://github.com/arnon-innovation/currency-rates"
-  s.summary     = "Reference exchange rates for display and estimates."
-  s.description = "Fetches, checks, stores and converts daily mid-market reference rates. For display and estimates, not for real-money transactions."
+  s.summary     = "Reference exchange rates and crypto prices for display and estimates."
+  s.description = "Fetches, checks, stores and converts daily mid-market reference rates, and optionally crypto prices. For display and estimates, not for real-money transactions."
   s.license     = "MIT"
 
   # The name belongs to another author's gem on RubyGems, so this one must not be pushed there.
