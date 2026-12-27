@@ -4,7 +4,9 @@ module Moolkha
   class CoinGecko
     include JsonSource
 
-    ATTRIBUTION = { text: "Data provided by CoinGecko", url: "https://www.coingecko.com" }.freeze
+    # CoinGecko asks for this link, to its API page, near the prices on every page that shows them.
+    # See the license question on https://www.coingecko.com/en/api/pricing
+    ATTRIBUTION = { text: "Data provided by CoinGecko", url: "https://www.coingecko.com/en/api" }.freeze
 
     # The key travels in a header, never in the address.
     PLANS = {

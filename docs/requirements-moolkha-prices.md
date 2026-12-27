@@ -1,6 +1,6 @@
 # Requirement: Moolkha ส่วนราคาเงินตราและคริปโต
 
-**สถานะ:** v1.1 PO อนุมัติทั้งเอกสารแล้วเมื่อ 27 ธ.ค. 2026 ไลบรารี (PR-1 ถึง PR-8) ทำแล้ว หน้าราคายังไม่เริ่ม ส่วนการเปิดหน้าราคาให้คนทั่วไปใช้ต้องรอเงื่อนไขในหัวข้อ 9
+**สถานะ:** v1.2 PO อนุมัติทั้งเอกสารแล้วเมื่อ 27 ธ.ค. 2026 ไลบรารี (PR-1 ถึง PR-8) ทำแล้ว หน้าราคายังไม่เริ่ม ส่วนการเปิดหน้าราคาให้คนทั่วไปใช้ต้องรอเงื่อนไขในหัวข้อ 9
 **วันที่:** 27 ธ.ค. 2026
 **ต่อยอดจาก:** [requirement v1.1](requirements.md) ซึ่งยังใช้กับหน้า `/fx` ของ Rachan ตามเดิม
 
@@ -53,7 +53,7 @@ PO เลือกชื่อ Moolkha (มูลค่า) และอนุ�
 | แหล่ง | [ExchangeRate-API แบบ Open](https://www.exchangerate-api.com/docs/free) | [CoinGecko `/coins/markets`](https://docs.coingecko.com/reference/coins-markets) |
 | หน่วยที่ดึง | ต่อ 1 USD | ราคาเป็น USD |
 | ค่าใช้จ่าย | ฟรี | [Demo ฟรี 10,000 ครั้ง/เดือน, Basic $35/เดือน 100,000 ครั้ง](https://www.coingecko.com/en/api/pricing) |
-| ข้อความที่มา | "Rates By Exchange Rate API" | ["Data provided by CoinGecko"](https://brand.coingecko.com/resources/attribution-guide) พร้อมลิงก์ ใกล้ตารางราคา |
+| ข้อความที่มา | "Rates By Exchange Rate API" | ["Data provided by CoinGecko"](https://brand.coingecko.com/resources/attribution-guide) พร้อมลิงก์ไปที่ `https://www.coingecko.com/en/api` ใกล้ตารางราคา |
 | ข้อห้ามหลัก | ห้ามเผยแพร่ข้อมูลต่อ | [ห้ามขายหรือแจกต่อเป็น API](https://www.coingecko.com/en/api_terms) |
 
 จำนวนครั้งที่เรียก CoinGecko ในเดือนที่มี 31 วัน (หนึ่งครั้งได้ไม่เกิน 250 เหรียญ):
@@ -197,3 +197,4 @@ PO อนุมัติค่าในตารางนี้และเก�
 | v0.1 | ร่างแรก |
 | v1.0 | PO อนุมัติทั้งเอกสาร รวม P1–P5 และเกณฑ์ทั้งหมด |
 | v1.1 | เปลี่ยนชื่อ repo และไลบรารีเป็น `moolkha` ตามที่ PO สั่ง ข้อกำหนดอื่นคงเดิม |
+| v1.2 | ระบุปลายทางของลิงก์ที่มาของ CoinGecko ให้ตรงกับเงื่อนไขของผู้ให้บริการ |

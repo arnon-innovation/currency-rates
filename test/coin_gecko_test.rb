@@ -128,6 +128,10 @@ class CoinGeckoTest < Minitest::Test
     refute_includes bad_key.message, KEY
   end
 
+  def test_the_attribution_is_the_one_the_provider_asks_for
+    assert_equal({ text: "Data provided by CoinGecko", url: "https://www.coingecko.com/en/api" }, Moolkha::CoinGecko::ATTRIBUTION)
+  end
+
   def test_wrong_settings_are_refused_at_once
     [nil, "", " "].each { |key| assert_raises(ArgumentError) { Moolkha::CoinGecko.new(api_key: key, plan: :demo) } }
     assert_raises(ArgumentError) { Moolkha::CoinGecko.new(api_key: KEY, plan: :free) }

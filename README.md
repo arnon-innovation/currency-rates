@@ -166,7 +166,7 @@ As of 27 December 2026:
 
 | Part | Status |
 |---|---|
-| Library, version 0.4.0 | Working, not used by any product yet |
+| Library, version 0.4.1 | Working, not used by any product yet |
 | [Requirements for Rachan's `/fx` page](docs/requirements.md) (in Thai) | Approved |
 | [Requirements for Moolkha prices](docs/requirements-moolkha-prices.md) (in Thai) | Approved; library part done, price page not started |
 | PromptPay QR, slip check and money received | Planned, requirements not written |
