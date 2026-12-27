@@ -10,7 +10,7 @@ class CryptoClientTest < Minitest::Test
   end
 
   def coin_now(id) = @client.snapshot.coin(id)
-  def down = CurrencyRates::SourceError.new("down")
+  def down = Moolkha::SourceError.new("down")
 
   # Moves on 5 minutes and refreshes with these prices.
   def next_round(prices = {}, **options)
@@ -37,7 +37,7 @@ class CryptoClientTest < Minitest::Test
     refresh_crypto(@client, round)
     assert_equal BigDecimal("49412"), @client.snapshot.price("bitcoin")
     ["btc", "BTC", "Bitcoin", "", nil].each do |id|
-      assert_raises(CurrencyRates::UnsupportedAsset) { @client.snapshot.price(id) }
+      assert_raises(Moolkha::UnsupportedAsset) { @client.snapshot.price(id) }
     end
   end
 
@@ -107,7 +107,7 @@ class CryptoClientTest < Minitest::Test
     next_round(without: ["mantle"])
     assert_equal BigDecimal("0.61"), coin_now("mantle").price
     11.times { next_round(without: ["mantle"]) }
-    assert_raises(CurrencyRates::UnsupportedAsset) { coin_now("mantle") }
+    assert_raises(Moolkha::UnsupportedAsset) { coin_now("mantle") }
 
     next_round({ "mantle" => "1.61" })
     assert_equal :held, coin_now("mantle").status # still compared with its last accepted price
@@ -213,9 +213,9 @@ class CryptoClientTest < Minitest::Test
   end
 
   def test_an_alert_that_fails_is_sent_again_and_the_prices_are_kept
-    store = CurrencyRates::MemoryStore.new
+    store = Moolkha::MemoryStore.new
     client = build_crypto(store: store)
-    failing = CurrencyRates::CryptoClient.new(store: store, source: @crypto_source, clock: -> { @now }, on_alert: ->(*) { raise "mail server down" })
+    failing = Moolkha::CryptoClient.new(store: store, source: @crypto_source, clock: -> { @now }, on_alert: ->(*) { raise "mail server down" })
     @crypto_source.push(many(3, 20))
     assert_raises(RuntimeError) { failing.refresh }
     assert_equal BigDecimal(1), client.snapshot.price("coin-9")
@@ -226,11 +226,11 @@ class CryptoClientTest < Minitest::Test
   def test_the_state_survives_in_a_file
     Dir.mktmpdir do |dir|
       path = File.join(dir, "crypto.json")
-      client = build_crypto(store: CurrencyRates::FileStore.new(path))
+      client = build_crypto(store: Moolkha::FileStore.new(path))
       refresh_crypto(client, round({ "bitcoin" => "100" }))
       @now += 5 * MINUTE
       refresh_crypto(client, round({ "bitcoin" => "200" }))
-      again = CurrencyRates::CryptoClient.new(store: CurrencyRates::FileStore.new(path), source: nil, clock: -> { @now })
+      again = Moolkha::CryptoClient.new(store: Moolkha::FileStore.new(path), source: nil, clock: -> { @now })
       assert_equal client.snapshot.coins, again.snapshot.coins
       assert_equal client.held, again.held
       assert_equal BigDecimal("0.000000000221818"), again.snapshot.price("tiny")
@@ -238,12 +238,12 @@ class CryptoClientTest < Minitest::Test
   end
 
   def test_the_store_of_the_currency_rates_is_refused_and_left_alone
-    store = CurrencyRates::MemoryStore.new
+    store = Moolkha::MemoryStore.new
     refresh_with(build_client(store: store), feed)
     before = store.read
     client = build_crypto(store: store)
-    assert_raises(CurrencyRates::StoreError) { client.snapshot }
-    assert_raises(CurrencyRates::StoreError) { refresh_crypto(client, round) }
+    assert_raises(Moolkha::StoreError) { client.snapshot }
+    assert_raises(Moolkha::StoreError) { refresh_crypto(client, round) }
     assert_same before, store.read
   end
 end

@@ -9,7 +9,7 @@ class CoinGeckoTest < Minitest::Test
   ROW = { id: "bitcoin", symbol: "btc", name: "Bitcoin", current_price: 49412, market_cap: 994378770685,
           market_cap_rank: 1, price_change_percentage_24h: 0.05488, last_updated: "2026-12-26T00:58:44.123Z" }.freeze
 
-  def source(**options) = CurrencyRates::CoinGecko.new(api_key: KEY, plan: :demo, **options)
+  def source(**options) = Moolkha::CoinGecko.new(api_key: KEY, plan: :demo, **options)
   def parse(data) = source.parse(data.is_a?(String) ? data : JSON.generate(data))
   def rows(count, from: 0) = Array.new(count) { |n| ROW.merge(id: "coin-#{from + n}", market_cap_rank: from + n + 1) }
 
@@ -29,7 +29,7 @@ class CoinGeckoTest < Minitest::Test
     end
     result = begin
       source(url: "http://127.0.0.1:#{server.addr[1]}", timeout: 2, **options).fetch
-    rescue CurrencyRates::SourceError => e
+    rescue Moolkha::SourceError => e
       e
     end
     [result, requests]
@@ -74,7 +74,7 @@ class CoinGeckoTest < Minitest::Test
 
   def test_an_unusable_answer_is_refused
     ["", "<html>", "{}", "null", "[]", "[1]", { status: { error_code: 429 } }, [ROW.merge(current_price: nil)]].each do |bad|
-      assert_raises(CurrencyRates::SourceError, bad.inspect) { parse(bad) }
+      assert_raises(Moolkha::SourceError, bad.inspect) { parse(bad) }
     end
   end
 
@@ -90,7 +90,7 @@ class CoinGeckoTest < Minitest::Test
   end
 
   def test_the_paid_plan_has_its_own_address_and_header
-    paid = CurrencyRates::CoinGecko.new(api_key: KEY, plan: :paid)
+    paid = Moolkha::CoinGecko.new(api_key: KEY, plan: :paid)
     assert_equal "https://pro-api.coingecko.com/api/v3", paid.instance_variable_get(:@url)
     _, requests = serve([ok(rows(10))], plan: :paid, coins: 10)
     assert_match(/^x-cg-pro-api-key: #{KEY}\r$/i, requests[0])
@@ -112,25 +112,25 @@ class CoinGeckoTest < Minitest::Test
   def test_one_failed_page_fails_the_round_without_another_request
     [["429 Too Many Requests", ""], ["500 Error", ""], ok([]), ["200 OK", "[{"]].each do |bad|
       result, requests = serve([ok(rows(250)), bad, ok(rows(250))], coins: 750)
-      assert_instance_of CurrencyRates::SourceError, result
+      assert_instance_of Moolkha::SourceError, result
       assert_equal 2, requests.size, bad.first
     end
   end
 
   def test_the_key_is_never_shown
     error, = serve([["401 Unauthorized", %({"key":"#{KEY}"})]], coins: 1)
-    client = CurrencyRates::CryptoClient.new(store: CurrencyRates::MemoryStore.new, source: source)
-    market = CurrencyRates::Market.new(currencies: build_client, crypto: client)
+    client = Moolkha::CryptoClient.new(store: Moolkha::MemoryStore.new, source: source)
+    market = Moolkha::Market.new(currencies: build_client, crypto: client)
     [error.message, error.full_message, error.inspect, source.inspect, source.to_s, source.pretty_inspect,
      client.inspect, client.pretty_inspect, market.inspect].each { |text| refute_includes text, KEY }
 
-    bad_key = assert_raises(ArgumentError) { CurrencyRates::CoinGecko.new(api_key: "#{KEY}\n", plan: :demo) }
+    bad_key = assert_raises(ArgumentError) { Moolkha::CoinGecko.new(api_key: "#{KEY}\n", plan: :demo) }
     refute_includes bad_key.message, KEY
   end
 
   def test_wrong_settings_are_refused_at_once
-    [nil, "", " "].each { |key| assert_raises(ArgumentError) { CurrencyRates::CoinGecko.new(api_key: key, plan: :demo) } }
-    assert_raises(ArgumentError) { CurrencyRates::CoinGecko.new(api_key: KEY, plan: :free) }
+    [nil, "", " "].each { |key| assert_raises(ArgumentError) { Moolkha::CoinGecko.new(api_key: key, plan: :demo) } }
+    assert_raises(ArgumentError) { Moolkha::CoinGecko.new(api_key: KEY, plan: :free) }
     [0, -1, 1.5, nil].each { |coins| assert_raises(ArgumentError) { source(coins: coins) } }
   end
 end

@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   # CoinGecko's `/coins/markets`: the largest coins by market cap, priced in USD.
   # Terms: https://www.coingecko.com/en/api_terms
   class CoinGecko

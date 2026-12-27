@@ -1,6 +1,6 @@
 require "forwardable"
 
-module CurrencyRates
+module Moolkha
   # A rate that changed too much since the last accepted one. Both values are units per 1 USD.
   HeldRate = Data.define(:currency, :units_per_usd, :previous, :as_of) do
     def change_percent = ((units_per_usd - previous) / previous * 100).round(2)
@@ -25,7 +25,7 @@ module CurrencyRates
     MAX_AGE = 48 * 60 * 60
     MAX_CHANGE = BigDecimal("0.10")
     CLOCK_TOLERANCE = 60 * 60
-    WARN = ->(event, details) { warn("[currency_rates] #{event}: #{details}") }
+    WARN = ->(event, details) { warn("[moolkha] #{event}: #{details}") }
 
     def_delegators :snapshot, :rate, :convert, :as_of, :stale?
 

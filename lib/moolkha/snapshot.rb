@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   # Units of `to` for 1 `from`, and the time the provider gave for it.
   Rate = Data.define(:from, :to, :value, :as_of)
 

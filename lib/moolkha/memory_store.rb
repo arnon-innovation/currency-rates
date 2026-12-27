@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   # Keeps the data in this process only. For tests and trying things out.
   #
   # A store is any object with these two methods. The state is a Hash of plain JSON values.

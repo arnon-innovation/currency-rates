@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   class Error < StandardError; end
 
   # The caller's input. Messages never repeat the amount, so it cannot reach a log.

@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   # Keeps the data in one JSON file that several processes on a machine can share.
   # The folder must exist. A `.lock` file is created next to the data file.
   class FileStore

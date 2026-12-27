@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   # A coin as it may be shown now. Money is in the currency that was asked for.
   #
   # `status` is :ok, :delayed (shown, but the price is over 15 minutes old), or the reason why

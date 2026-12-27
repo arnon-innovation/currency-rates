@@ -1,4 +1,4 @@
-module CurrencyRates
+module Moolkha
   # A coin whose price changed too much since the last accepted one. Prices are in USD.
   HeldPrice = Data.define(:id, :name, :price, :previous, :since) do
     def change_percent = ((price - previous) / previous * 100).round(2)

@@ -1,5 +1,5 @@
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
-require "currency_rates"
+require "moolkha"
 require "minitest/autorun"
 require "tmpdir"
 
@@ -30,14 +30,14 @@ module Helpers
 
   def feed(changes = {}, as_of: T0, without: [])
     rates = RATES.merge(changes).except(*without).transform_values { |v| BigDecimal(v) }
-    CurrencyRates::ExchangeRateApi::Feed.new(as_of: as_of, rates: rates)
+    Moolkha::ExchangeRateApi::Feed.new(as_of: as_of, rates: rates)
   end
 
-  def build_client(store: CurrencyRates::MemoryStore.new)
+  def build_client(store: Moolkha::MemoryStore.new)
     @now = T0 + HOUR
     @source = FakeSource.new
     @alerts = []
-    CurrencyRates::Client.new(store: store, source: @source, clock: -> { @now },
+    Moolkha::Client.new(store: store, source: @source, clock: -> { @now },
                               on_alert: ->(event, details) { @alerts << [event, details] })
   end
 
@@ -55,7 +55,7 @@ module Helpers
   def coin(id, price: COINS.fetch(id)[2], as_of: @now - 60, market_cap: nil, change: "1.5")
     name, symbol, = COINS.fetch(id, [id.capitalize, id])
     rank = COINS.keys.index(id)&.succ
-    CurrencyRates::CoinGecko::Row.new(
+    Moolkha::CoinGecko::Row.new(
       id: id, name: name, symbol: symbol.upcase, rank: rank, price: price && BigDecimal(price), as_of: price && as_of,
       market_cap: BigDecimal(market_cap || 1_000_000 - 1000 * rank.to_i), change_24h: change && BigDecimal(change)
     )
@@ -66,11 +66,11 @@ module Helpers
     (COINS.keys - without).map { |id| coin(id, price: prices.fetch(id, COINS[id][2]), as_of: as_of) }
   end
 
-  def build_crypto(store: CurrencyRates::MemoryStore.new)
+  def build_crypto(store: Moolkha::MemoryStore.new)
     @now ||= T0 + HOUR
     @crypto_source = FakeSource.new
     @crypto_alerts = []
-    CurrencyRates::CryptoClient.new(store: store, source: @crypto_source, clock: -> { @now },
+    Moolkha::CryptoClient.new(store: store, source: @crypto_source, clock: -> { @now },
                                     on_alert: ->(event, details) { @crypto_alerts << [event, details] })
   end
 
@@ -80,7 +80,7 @@ module Helpers
   end
 
   def assert_unavailable(reason, currency = nil, &block)
-    error = assert_raises(CurrencyRates::RateUnavailable, &block)
+    error = assert_raises(Moolkha::RateUnavailable, &block)
     assert_equal reason, error.reason
     currency ? assert_equal(currency, error.currency) : assert_nil(error.currency)
   end

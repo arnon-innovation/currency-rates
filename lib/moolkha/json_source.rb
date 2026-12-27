@@ -1,7 +1,7 @@
 require "net/http"
 require "openssl"
 
-module CurrencyRates
+module Moolkha
   # What the providers have in common: one request without a retry, and numbers read as decimals.
   module JsonSource
     NETWORK_ERRORS = [SystemCallError, SocketError, IOError, Timeout::Error,
